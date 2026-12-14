@@ -1,4 +1,4 @@
-'''Serveur Flask pour l'application Emotion Detector.'''
+'''Serveur Flask pour l'application Emotion Detector avec gestion d'erreur.'''
 from flask import Flask, render_template, request
 from EmotionDetection.emotion_detection import emotion_detector
 
@@ -7,9 +7,14 @@ app = Flask("Emotion Detector")
 
 @app.route("/emotionDetector")
 def sent_detector():
-    '''Détecte les émotions et formate le résultat pour l'interface.'''
+    '''Détecte les émotions et gère les erreurs (texte vide).'''
     text_to_analyze = request.args.get('textToAnalyze')
     response = emotion_detector(text_to_analyze)
+
+    # Gestion du cas d'erreur
+    if response['dominant_emotion'] is None:
+        return "Invalid text! Please try again!"
+
     return (
         f"For the given statement, the system response is "
         f"'anger': {response['anger']}, "
